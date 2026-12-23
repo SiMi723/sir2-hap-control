@@ -1,0 +1,179 @@
+# =====================================================================
+# Parameter sets for the Sir2-HAP control project.
+#
+# PROVENANCE RULES USED HERE
+#   verbatim_code : transcribed character-for-character from published
+#                   source code shipped with a paper.
+#   published_text: stated numerically in a paper's main text or methods.
+#   MISSING       : the source does not give the value in material we hold.
+#                   These keys are left null ON PURPOSE. Nothing is invented.
+#
+# Do not fill a `null` with a guess. Fill it only from Table S1 / the
+# Zenodo archive / the Science supplements, and change `provenance`.
+# =====================================================================
+
+# ---------------------------------------------------------------------
+# A. Zhou et al. 2023 NATIVE TOGGLE SWITCH  (Science 380, Fig. 1B)
+#    Source: science_aging_model-main/toggle_switch_phase.m, lines 5-23.
+#    This is the ONLY Sir2-HAP model in our source set that is
+#    completely specified. Everything here is verbatim from that file.
+# ---------------------------------------------------------------------
+zhou2023_toggle:
+  provenance: verbatim_code
+  source: "science_aging_model-main/toggle_switch_phase.m L5-L23"
+  note: >
+    n1 = 4 is declared on line 18 of the .m file but never used anywhere
+    in it. Retained here only to document the discrepancy.
+  k_hap_prod:        80.0      # max HAP production through its own positive autoregulation
+  k_hap_deg:          0.08     # HAP first-order removal rate
+  k_hap_prod_base:    3.0      # HAP basal (leak) production
+  KM_SonH:          328.0      # half-effect const. for Sir2 inhibiting HAP
+  KM_pos:           450.0      # half-activation const. for HAP self-activation
+  Total:           1200.0      # total Sir2 pool (free + active); caps the Sir2 equation
+  k_sir_prod:        42.0      # max Sir2 activation rate per unit free pool
+  k_sir_deg:          0.015    # Sir2 first-order removal rate
+  KM_HonS:          400.0      # half-effect const. for HAP inhibiting Sir2
+  KM_pos2:         4180.0      # half-activation const. for Sir2 self-activation
+  k_sir_prod_base:    0.7      # Sir2 basal (leak) production
+  n1_unused:          4        # declared, never used -- see note
+  n3:                 4        # Hill coefficient, positive autoregulation (both species)
+  n4:                 2        # Hill coefficient, mutual inhibition (both species)
+  neg_strength1:      0.35     # residual Sir2 production at saturating HAP (strong inhibition)
+  neg_strength2:      0.95     # residual HAP production at saturating Sir2 (weak inhibition)
+
+# ---------------------------------------------------------------------
+# B. Zhou et al. 2023 REWIRED DELAYED OSCILLATOR (Science 380, Fig. 1C)
+#    Source: science_aging_model-main/oscillator_dde_phase.m L3, L79-94.
+#    DIFFERENT NETWORK. Not the native circuit. Benchmark only.
+# ---------------------------------------------------------------------
+zhou2023_oscillator_dde:
+  provenance: verbatim_code
+  source: "science_aging_model-main/oscillator_dde_phase.m L3, L79-L94"
+  as_: 30.5      # max Sir2 transcription (HAP-activated)
+  ah: 183.0      # max HAP transcription (Sir2-repressed)
+  ah0: 0.1       # HAP leak
+  as0: 0.1       # Sir2 leak
+  beta: 4.6      # translation rate
+  dm: 0.3        # mRNA degradation
+  dh: 3.8        # HAP protein degradation
+  ds: 0.2        # Sir2 protein degradation
+  Kh: 326.0      # half-activation of Sir2 transcription by HAP
+  Ks: 185.0      # half-repression of HAP transcription by Sir2
+  n1: 3.0        # Hill coeff, HAP -> Sir2 activation
+  n2: 4.8        # Hill coeff, Sir2 -| HAP repression
+  tau_H_on_S: 1.0  # lags(1): delay on H acting on dS/dt
+  tau_S_on_H: 2.0  # lags(2): delay on S acting on dH/dt
+  # K = beta/dm is formed inside the file (= 15.333...)
+
+# ---------------------------------------------------------------------
+# C. Zhou et al. 2023 four-state (mRNA + protein) oscillator
+#    Source: H-S_monte_carlo.ipynb cell 8 (`can = [...]`).
+#    Same circuit as B, no explicit delay: the mRNA step supplies it.
+#    NOTE the beta mismatch against B -- see docs/discrepancies.
+# ---------------------------------------------------------------------
+zhou2023_oscillator_4state:
+  provenance: verbatim_code
+  source: "science_aging_model-main/H-S_monte_carlo.ipynb cell 8"
+  k1_alpha_h: 183.0
+  k2_alpha_s: 30.5
+  k3_beta: 3.7          # <-- 3.7 here vs beta = 4.6 in the DDE file
+  k4_alpha_h0: 0.1
+  k5_alpha_s0: 0.1
+  d1_deltaRNA: 0.3
+  d2_delta_h: 3.8
+  d3_delta_s: 0.2
+  K1_Kh: 326.0
+  K2_Ks: 185.0
+  n1: 3.0
+  n2: 4.8
+
+# ---------------------------------------------------------------------
+# D. Liu et al. 2024 Sir2-HAP model  (Cell Systems 15, Fig. 3B)
+#    STRUCTURE is published (Equations 1-4, 5-7). VALUES are in Table S1,
+#    which we do not hold. Everything numeric below is therefore null.
+# ---------------------------------------------------------------------
+liu2024_sir2_hap:
+  provenance: verbatim_code
+  source: >
+    Liu et al. 2024, Cell Systems 15:738-752, Eqs. 1-4 (structure, main text
+    Fig. 3B). VALUES recovered from the authors' archived model code,
+    doi:10.5281/zenodo.11090009, file H_S_glucose_switch_v2.py, function
+    gly_ode (L50-57) and piecewise_glucose (L147-152).
+  code_form: |
+    dSdt = 0.01*(St-S) + S**3/(0.52**3+S**3)*(St-S) - (0.1+H)*S
+    dHdt = 0.01*(Ht-H) + H**3/(0.62**3+H**3)*(Ht-H) - (0.3+gamma2*S)*H
+    St   = 0.03**3/(0.03**3+D**3)*0.0515 - 0.02036*D + 1.6207
+    Ht   = 0.04**3/(0.04**3+D**3)*0.126  - 0.06*D    + 1.999
+  beta_1: 0.01     # basal activation factor, Sir2
+  beta_2: 0.01     # basal activation factor, HAP
+  K_S:    0.52     # half-activation const., Sir2 autoregulation
+  K_H:    0.62     # half-activation const., HAP autoregulation
+  n_1:    3        # Hill coeff., Sir2 autoregulation
+  n_2:    3        # Hill coeff., HAP autoregulation
+  d_S:    0.1      # basal inactivation rate, Sir2
+  d_H:    0.3      # basal inactivation rate, HAP
+  gamma_1: 1.0     # repression strength of HAP on Sir2
+  gamma_2: 1.0     # repression strength of Sir2 on HAP (WT; 0.6 under 2x Sir2)
+  # Glucose-dependence of the total pools, Eqs. 3-4:
+  a_St: 0.0515
+  K_St: 0.03
+  k_St: -0.02036   # NOTE: negative. The published Eq. 3 is written "+ k_St*D".
+  b_St: 1.6207
+  a_Ht: 0.126
+  K_Ht: 0.04
+  k_Ht: -0.06      # NOTE: negative, as above.
+  b_Ht: 1.999
+  # Simulation settings from the same file (L38-46):
+  sim_T_hours: 100
+  sim_dt: 0.1
+  sim_noise: 0.28
+  sim_initial_S_H: [0.49, 0.86]
+  sim_sigma_S: 0.05
+  sim_sigma_H: 0.05
+  # These two ARE given in the STAR Methods text (p. e5), and are confirmed
+  # by comments in the archived code:
+  sir2_2x_overexpression_k: 1.2       # published_text: Stotal -> k * Stotal
+  sir2_2x_overexpression_gamma_2: 0.6 # published_text: gamma_2 lowered to 0.6
+  damage_threshold: 5.0               # published_text: STAR Methods
+  # Operational definition of the "longevity fixed point" / sweet spot:
+  sweet_spot_frac_min: 0.15           # published_text: STAR Methods, Bifurcation analysis
+  sweet_spot_frac_max: 0.70
+
+# ---------------------------------------------------------------------
+# E. Li et al. 2020 native Sir2-HAP model (Science 369, Fig. 3)
+#    Equations live in the Supplementary Text; Table S1-S2 hold the
+#    parameters. We hold ONLY the author manuscript (main text).
+#    Nothing here may be filled in by analogy.
+# ---------------------------------------------------------------------
+li2020_sir2_hap:
+  provenance: MISSING__supplementary_text_not_held
+  source: "Li et al. 2020, Science 369:325-329; Supplementary Text, Figs. S17-S21, Tables S1-S2"
+  equations: null
+  parameters: null
+  # Read off Fig. 3B axes only (digitised, not published values):
+  figure_axis_ranges:
+    HAP_AU: [0, 14000]
+    Sir2_AU_WT: [0, 225]
+    Sir2_AU_2xSIR2: [0, 450]
+
+# ---------------------------------------------------------------------
+# F. Cuba Samaniego et al. 2019 molecular controller (CDC 2019, Table II)
+#    Dimensional nominal values. Analysis in the paper uses the
+#    nondimensional model (17)-(22).
+# ---------------------------------------------------------------------
+samaniego2019_controller:
+  provenance: published_text__table_II_partially_legible
+  source: "Cuba Samaniego et al., CDC 2019, Table II (p. 963)"
+  note: >
+    Table II is laid out in a way that scrambles under text extraction;
+    the symbol-to-value mapping below is read off the rendered page and
+    should be re-checked against the IEEE PDF before being used in a
+    dimensional simulation. The paper's own figures use the
+    nondimensional model, so prefer nondimensional sweeps.
+  n: 2
+  alpha_1_alpha_2_per_s: 1.16e-4
+  beta_1_beta_2_M_per_s: 3.85e-10
+  theta_M_per_s: 5.776e-10
+  gamma_1_gamma_2_per_M_per_s: 2.91e4
+  delta_per_s: 3.85e-4
+  kappa_1_kappa_2_nM: 250

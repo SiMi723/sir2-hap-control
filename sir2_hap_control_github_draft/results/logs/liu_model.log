@@ -1,0 +1,65 @@
+======================================================================================
+LIU et al. 2024, Cell Systems 15 -- Sir2-HAP model with glucose
+parameters: zenodo.11090009 / H_S_glucose_switch_v2.py (verbatim)
+======================================================================================
+
+--------------------------------------------------------------------------------------
+2 % glucose (standard)   S_total = 1.5800   H_total = 1.8790   gamma_2 = 1.0
+--------------------------------------------------------------------------------------
+    Sir2      HAP   %Stot   %Htot    lambda_1    lambda_2  class            sweet-spot
+  0.0104   1.4094    0.7%   75.0%    -1.13151    -1.55393  stable node      -
+  0.0575   0.2005    3.6%   10.7%     0.41296    -0.22332  saddle           -
+  0.1641   0.2492   10.4%   13.3%     0.71010     0.25297  unstable node    -
+  0.4908   0.9359   31.1%   49.8%     0.45477    -1.35362  saddle           YES
+  1.4168   0.0109   89.7%    0.6%    -1.03585    -1.74645  stable node      -
+  total 5 fixed points, 2 stable; longevity fixed point present: no
+
+--------------------------------------------------------------------------------------
+0.1 % glucose (optimal CR)   S_total = 1.6200   H_total = 2.0006   gamma_2 = 1.0
+--------------------------------------------------------------------------------------
+    Sir2      HAP   %Stot   %Htot    lambda_1    lambda_2  class            sweet-spot
+  0.0100   1.5063    0.6%   75.3%    -1.16139    -1.64632  stable node      -
+  0.0631   0.1906    3.9%    9.5%     0.40152    -0.19151  saddle           -
+  0.1511   0.2301    9.3%   11.5%     0.65991     0.21624  unstable node    -
+  0.5478   0.9745   33.8%   48.7%     0.22663    -1.52967  saddle           YES
+  0.7233   0.8163   44.6%   40.8%    -0.09317    -1.63417  stable node      YES   <== longevity fixed point
+  0.8227   0.6835   50.8%   34.2%     0.15073    -1.56500  saddle           YES
+  1.4526   0.0114   89.7%    0.6%    -1.04006    -1.78230  stable node      -
+  total 7 fixed points, 3 stable; longevity fixed point present: YES
+
+--------------------------------------------------------------------------------------
+0.02 % glucose (severe CR)   S_total = 1.6600   H_total = 2.1098   gamma_2 = 1.0
+--------------------------------------------------------------------------------------
+    Sir2      HAP   %Stot   %Htot    lambda_1    lambda_2  class            sweet-spot
+  0.0098   1.5928    0.6%   75.5%    -1.18278    -1.72953  stable node      -
+  0.0696   0.1832    4.2%    8.7%     0.39286    -0.15627  saddle           -
+  0.1388   0.2141    8.4%   10.1%     0.60647     0.17372  unstable node    -
+  0.9186   0.5913   55.3%   28.0%     0.53118    -1.54088  saddle           YES
+  1.4884   0.0117   89.7%    0.6%    -1.04400    -1.81805  stable node      -
+  total 5 fixed points, 2 stable; longevity fixed point present: no
+
+--------------------------------------------------------------------------------------
+2 % glucose + 2x Sir2   S_total = 1.8960   H_total = 1.8790   gamma_2 = 0.6
+--------------------------------------------------------------------------------------
+    Sir2      HAP   %Stot   %Htot    lambda_1    lambda_2  class            sweet-spot
+  0.0125   1.4129    0.7%   75.2%    -1.14038    -1.54476  stable node      -
+  0.4218   1.1512   22.2%   61.3%     0.90746    -1.34422  saddle           YES
+  0.8447   0.9215   44.6%   49.0%    -0.45346    -1.84194  stable node      YES   <== longevity fixed point
+  1.1428   0.5090   60.3%   27.1%     0.67042    -1.54767  saddle           YES
+  1.6985   0.0142   89.6%    0.8%    -1.03668    -1.37457  stable node      -
+  total 5 fixed points, 3 stable; longevity fixed point present: YES
+
+analytic Jacobian vs central difference, worst relative error over all points and conditions: 4.49e-10
+
+======================================================================================
+TARGET-STATE CHECK (the claim the project rests on)
+======================================================================================
+
+Liu et al. state (p. 746): 'the system does not have the longevity
+fixed point at either 2% or 0.02% glucose levels and is unstable in
+the intermediate Sir2, intermediate HAP range.'
+
+At 2 % glucose, fixed points inside the 15-70 % sweet-spot box: 1
+   (Sir2 = 0.4908, HAP = 0.9359)  saddle  eigenvalues 0.45477, -1.35362
+   -> UNSTABLE and favourably located: this is the control target candidate.
+      escape direction (dSir2, dHAP) = (+0.8488, -0.5286), 1/lambda = 2.20 h

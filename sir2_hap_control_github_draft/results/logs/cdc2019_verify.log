@@ -1,0 +1,93 @@
+====================================================================================
+CDC 2019 CONTROLLER -- verification in its ORIGINAL form
+====================================================================================
+
+Table II (p. 963) reduced to nondimensional parameters:
+   alpha_hat = alpha/(phi*kappa) = 4.0000
+   beta_hat  = beta/phi          = 0.3013
+   gamma_hat = gamma*kappa/phi   = 18.8961
+   theta_hat = theta/(phi*kappa) = 6.0010
+
+------------------------------------------------------------------------------------
+C1  Open-loop Gardner-Collins toggle (controller removed)
+------------------------------------------------------------------------------------
+  bistability for the symmetric toggle with n=2 needs alpha_hat > 2;  here alpha_hat = 4.000
+  (y1, y2) = (0.26795, 3.73205)   eig = -0.5000, -1.5000   stable node
+  (y1, y2) = (1.37880, 1.37880)   eig = +0.3106, -2.3106   saddle
+  (y1, y2) = (3.73205, 0.26795)   eig = -0.5000, -1.5000   stable node
+  -> 3 equilibria; the unstable one is at y1 = y2 = 1.37880
+
+------------------------------------------------------------------------------------
+C2  The two modules form a rectifier pair
+------------------------------------------------------------------------------------
+     sigma   u1(exact)  u2(exact)   u1-u2   sigma-theta   ideal u1  ideal u2
+   0.2000    0.00181    5.80285  -5.8010       -5.8010     0.0000    5.8010
+   0.8000    0.00805    5.20908  -5.2010       -5.2010     0.0000    5.2010
+   1.2000    0.01305    4.81409  -4.8010       -4.8010     0.0000    4.8010
+   6.0010    0.53770    0.53770   0.0000        0.0000     0.0000    0.0000
+   1.6000    0.01893    4.41997  -4.4010       -4.4010     0.0000    4.4010
+   2.5000    0.03684    3.53788  -3.5010       -3.5010     0.0000    3.5010
+   4.0000    0.09835    2.09939  -2.0010       -2.0010     0.0000    2.0010
+
+  NOTE u1 - u2 = sigma - theta holds to machine precision for every
+  gamma: subtracting the two balances cancels the sequestration term.
+  Finite gamma only rounds the corner of each individual channel.
+  Controller switchover at y1 = nan  (open-loop unstable equilibrium is at 1.37880)
+
+------------------------------------------------------------------------------------
+C3-C5  Closed loop with Table II values
+------------------------------------------------------------------------------------
+  closed-loop equilibria found: 1
+    y1=0.21402 y2=4.50683 u1=0.08738 x1=2.26361 u2=2.26361 x2=0.08738
+      residual 8.88e-16, analytic-vs-FD Jacobian error 5.62e-11
+      eigenvalues: -0.7849+0.1887j, -0.7849-0.1887j, -1.0000+0.0000j, -1.4404+0.0000j, -45.4142+0.0000j, -45.4245+0.0000j
+      -> STABLE; distance from open-loop unstable point in y1: 1.1648
+
+------------------------------------------------------------------------------------
+CHECK  Does Table II's theta, taken literally, work at all?
+------------------------------------------------------------------------------------
+  theta_hat from Table II = 6.0010, alpha_hat = 4.0000
+  Module 1 can only fire when sigma(y1) > theta_hat, and
+  sigma <= alpha_hat = 4.0000 for all y1 >= 0.
+  Since theta_hat (6.001) >= alpha_hat (4.000), u1 == 0
+  for EVERY y1: module 1 is dead and only module 2 ever acts.
+  K_c = (alpha_hat - theta_hat)/theta_hat = -0.3334  (negative -> no valid threshold)
+
+  >>> Table II as printed does NOT give a working two-channel
+  >>> controller under the nondimensionalisation stated in the
+  >>> paper. Reported, not patched. See docs for what we did.
+
+  Closed loop with theta_hat = 6.0010: 1 equilibria
+    y1 = 0.21402, y2 = 4.50683   max Re(lambda) = -0.78491   stable
+
+------------------------------------------------------------------------------------
+SWEEP  theta_hat: number of closed-loop equilibria and where they land
+------------------------------------------------------------------------------------
+  (open-loop unstable equilibrium at y1 = 1.3788)
+   theta_hat  y1_switch   #eq                y1 of eq(s)   stable?
+      0.4000     3.0000     1                      3.606       yes
+      0.8000     2.0000     1                      3.216       yes
+      1.0000     1.7321     1                      2.956       yes
+      1.2000     1.5275     1                      2.636       yes
+      1.3788     1.3788     3        0.993, 1.499, 2.233        no
+      1.5000     1.2910     1                      0.915       yes
+      2.0000     1.0000     1                      0.721       yes
+      3.0000     0.5774     1                      0.488       yes
+      4.0000     0.0000     1                      0.339       yes
+      6.0000       none     1                      0.214       yes
+
+------------------------------------------------------------------------------------
+C6  Paper's Fig. 5 claim: large beta_hat moves the closed-loop
+    equilibrium AWAY from the open-loop unstable point; larger
+    gamma_hat (sharper rectifier) pulls it back.
+------------------------------------------------------------------------------------
+  using theta_hat = 1.3788 (see docs); target y1 = 1.3788
+   beta_hat  gamma_hat  #eq       y1*  |y1*-y1_ol|  max Re lam
+     0.3013      18.90    3        --           --          --
+     0.3013     188.96    3        --           --          --
+     0.6026      18.90    1    1.3041       0.0747    -0.41100
+     0.6026     188.96    1    1.3261       0.0527    -0.18028
+     1.5065      18.90    1    1.3654       0.0134    -0.53579
+     1.5065     188.96    1    1.3619       0.0169    -0.44717
+     3.0130      18.90    1    1.4052       0.0264    -0.71370
+     3.0130     188.96    1    1.3695       0.0093    -0.51735

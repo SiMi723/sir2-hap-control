@@ -1,0 +1,19 @@
+==============================================================================
+REWIRED DELAYED OSCILLATOR -- Zhou et al. 2023, Fig. 1C (benchmark)
+source: oscillator_dde_phase.m (verbatim params), K = beta/dm = 15.3333
+==============================================================================
+
+[Q2] Same topology, delays set to zero
+  equilibria of the non-delayed ODE: 1
+    Sir2=  243.13  HAP=  157.13   eig = -2.00000+2.06139j, -2.00000-2.06139j   -> stable spiral
+
+[Q1] Published DDE, history held at y0 = (Sir2, HAP) = (1000, 600)
+  Sir2  period = 14.116 h    peak-to-trough = 737.8 AU
+  HAP   period = 14.116 h    peak-to-trough = 541.2 AU
+  Sir2 range over last half: [148.2, 886.0]
+
+  Reported experimentally (Zhou et al. 2023, Fig. 2C): mean period
+  557 +/- 151 min = 9.28 +/- 2.52 h for Sir2 pulses in the
+  engineered strain. NOTE this is the measured biological period,
+  not a published value of the model's period, so agreement or
+  disagreement here is suggestive only.

@@ -1,0 +1,37 @@
+==============================================================================
+NATIVE Sir2-HAP TOGGLE  --  Zhou et al. 2023, Science 380, Fig. 1B
+source: science_aging_model-main/toggle_switch_phase.m (verbatim params)
+==============================================================================
+
+nullcline-intersection method found 7 equilibria with |f|_inf <= 1e-6
+independent multistart-fsolve cross-check found 7
+
+------------------------------------------------------------------------------
+ #    HAP (x)   Sir2 (y)   residual     lambda_1     lambda_2  classification
+------------------------------------------------------------------------------
+ 1      37.55    1125.99    3.6e-15     -0.07961     -0.17652  stable node
+ 2      37.55     530.69    1.8e-15      0.02886     -0.07960  saddle
+ 3      37.55      46.72    1.1e-16     -0.01494     -0.07959  stable node
+ 4     384.25      46.70    0.0e+00      0.10854     -0.01496  saddle
+ 5     394.83     645.16    3.6e-15      0.10195      0.02434  unstable node
+ 6     396.61    1075.89    7.1e-15      0.10073     -0.08227  saddle
+ 7     996.64      46.69    0.0e+00     -0.01497     -0.06771  stable node
+------------------------------------------------------------------------------
+total fixed points : 7
+stable             : 3
+unstable           : 4
+
+hand-derived Jacobian vs central difference, worst relative error over all equilibria: 5.02e-06
+
+Published claim (Li et al. 2020 main text, p.4; Zhou et al. 2023 Fig. 1B):
+  'there are seven fixed points for WT, among which three are stable'
+  reproduction verdict: MATCH
+
+------------------------------------------------------------------------------
+Unstable directions (where a controller must have authority)
+------------------------------------------------------------------------------
+  FP2 at (HAP=   37.55, Sir2=  530.69)  lambda=+0.02886  escape direction (dSir2, dHAP) = (+1.0000, -0.0000)   timescale 1/lambda =    34.65 h
+  FP4 at (HAP=  384.25, Sir2=   46.70)  lambda=+0.10854  escape direction (dSir2, dHAP) = (+0.0000, -1.0000)   timescale 1/lambda =     9.21 h
+  FP5 at (HAP=  394.83, Sir2=  645.16)  lambda=+0.10195  escape direction (dSir2, dHAP) = (+0.1390, -0.9903)   timescale 1/lambda =     9.81 h
+  FP5 at (HAP=  394.83, Sir2=  645.16)  lambda=+0.02434  escape direction (dSir2, dHAP) = (-1.0000, -0.0097)   timescale 1/lambda =    41.08 h
+  FP6 at (HAP=  396.61, Sir2= 1075.89)  lambda=+0.10073  escape direction (dSir2, dHAP) = (+0.1015, -0.9948)   timescale 1/lambda =     9.93 h

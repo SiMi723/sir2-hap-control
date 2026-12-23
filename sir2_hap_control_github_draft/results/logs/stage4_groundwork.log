@@ -1,0 +1,174 @@
+====================================================================================
+S1  Does the 2019 'one or three equilibria' proposition survive?
+====================================================================================
+  The proposition (CDC 2019, Prop. 1) is proved for the
+  Gardner-Collins toggle, where each nullcline is a MONOTONE
+  decreasing curve. Sir2-HAP adds positive autoregulation.
+
+  Liu plant at 2 % glucose:
+    Sir2 nullcline, H as a function of S : 2 turning point(s) -> NOT monotone (folded)
+    HAP  nullcline, S as a function of H : 2 turning point(s) -> NOT monotone (folded)
+
+  Observed equilibrium counts (reproduced earlier):
+    Gardner-Collins toggle          : 3
+    Liu Sir2-HAP at 2 % glucose     : 5
+    Liu Sir2-HAP at 0.1 % glucose   : 7
+    Zhou native toggle              : 7
+
+  => Proposition 1 does NOT carry over. The closed-loop equilibrium
+     count must be established numerically for this plant; the
+     2019 Descartes/Routh argument cannot simply be cited.
+
+====================================================================================
+S2  Does sensing Sir2 alone pin down HAP?
+====================================================================================
+  In Gardner-Collins, at steady state y2 = sigma(y1) exactly, so a
+  controller that senses y1 implicitly knows y2. That is why ONE
+  sensor suffices there.
+
+  Liu plant: for a GIVEN S, how many H satisfy dH/dt = 0?
+         S  # roots H   roots
+    0.1000          3   0.0479, 0.2210, 1.3068
+    0.3000          3   0.0312, 0.3048, 1.1071
+    0.4908          3   0.0236, 0.3861, 0.9359
+    0.7000          3   0.0187, 0.5249, 0.7177
+    1.0000          1   0.0144
+    1.3000          1   0.0117
+
+  => H is multivalued in S. Knowing S does NOT determine H.
+     One Sir2 sensor therefore does not give the controller the
+     same information it had in the 2019 design. This does not by
+     itself rule out one sensor (the loop may still be detectable;
+     see S3), but the 2019 geometric argument does not transfer.
+
+====================================================================================
+S3  Stabilizability / detectability at the candidate targets
+====================================================================================
+  NECESSARY conditions for ANY feedback, molecular or otherwise.
+
+------------------------------------------------------------------------------------
+TARGET A -- Liu et al. plant, 2 % glucose, the intermediate saddle
+------------------------------------------------------------------------------------
+  operating point (S, H) = (0.49085, 0.93585)   saddle
+
+  actuation = additive   sensor = Sir2 via rDNA-silenced promoter
+  plant eigenvalues: +0.45477+0.00000j, -1.35362+0.00000j
+  unstable modes to be cancelled: 1
+  mode lambda = +0.45477: reachable from actuators = True (smallest singular value 1.000e+00)
+  mode lambda = +0.45477: visible in sensors   = True (smallest singular value 8.230e-01)
+  => STABILIZABLE: True    DETECTABLE: True
+  => a stabilising feedback through this sensor/actuator pair EXISTS (necessary conditions met).
+
+  actuation = additive   sensor = HAP via HAP-responsive promoter
+  plant eigenvalues: +0.45477+0.00000j, -1.35362+0.00000j
+  unstable modes to be cancelled: 1
+  mode lambda = +0.45477: reachable from actuators = True (smallest singular value 1.000e+00)
+  mode lambda = +0.45477: visible in sensors   = True (smallest singular value 2.743e-01)
+  => STABILIZABLE: True    DETECTABLE: True
+  => a stabilising feedback through this sensor/actuator pair EXISTS (necessary conditions met).
+
+  actuation = pool       sensor = Sir2 via rDNA-silenced promoter
+  plant eigenvalues: +0.45477+0.00000j, -1.35362+0.00000j
+  unstable modes to be cancelled: 1
+  mode lambda = +0.45477: reachable from actuators = True (smallest singular value 8.083e-01)
+  mode lambda = +0.45477: visible in sensors   = True (smallest singular value 8.230e-01)
+  => STABILIZABLE: True    DETECTABLE: True
+  => a stabilising feedback through this sensor/actuator pair EXISTS (necessary conditions met).
+
+  actuation = pool       sensor = HAP via HAP-responsive promoter
+  plant eigenvalues: +0.45477+0.00000j, -1.35362+0.00000j
+  unstable modes to be cancelled: 1
+  mode lambda = +0.45477: reachable from actuators = True (smallest singular value 8.083e-01)
+  mode lambda = +0.45477: visible in sensors   = True (smallest singular value 2.743e-01)
+  => STABILIZABLE: True    DETECTABLE: True
+  => a stabilising feedback through this sensor/actuator pair EXISTS (necessary conditions met).
+
+  --- single-actuator variants (same saddle, Sir2 sensor) ---
+
+  actuator: Sir2 only
+  plant eigenvalues: +0.45477+0.00000j, -1.35362+0.00000j
+  unstable modes to be cancelled: 1
+  mode lambda = +0.45477: reachable from actuators = True (smallest singular value 9.334e-01)
+  mode lambda = +0.45477: visible in sensors   = True (smallest singular value 8.230e-01)
+  => STABILIZABLE: True    DETECTABLE: True
+  => a stabilising feedback through this sensor/actuator pair EXISTS (necessary conditions met).
+
+  actuator: Hap4 only
+  plant eigenvalues: +0.45477+0.00000j, -1.35362+0.00000j
+  unstable modes to be cancelled: 1
+  mode lambda = +0.45477: reachable from actuators = True (smallest singular value 2.759e-01)
+  mode lambda = +0.45477: visible in sensors   = True (smallest singular value 8.230e-01)
+  => STABILIZABLE: True    DETECTABLE: True
+  => a stabilising feedback through this sensor/actuator pair EXISTS (necessary conditions met).
+
+------------------------------------------------------------------------------------
+TARGET B -- Zhou native toggle, the intermediate UNSTABLE NODE
+------------------------------------------------------------------------------------
+  operating point (Sir2, HAP) = (645.161, 394.832)   unstable node
+
+  sensor: Sir2 only, actuators: Sir2 and Hap4
+  plant eigenvalues: +0.02434+0.00000j, +0.10195+0.00000j
+  unstable modes to be cancelled: 2
+  mode lambda = +0.02434: reachable from actuators = True (smallest singular value 1.000e+00)
+  mode lambda = +0.10195: reachable from actuators = True (smallest singular value 1.000e+00)
+  mode lambda = +0.02434: visible in sensors   = True (smallest singular value 7.826e-02)
+  mode lambda = +0.10195: visible in sensors   = True (smallest singular value 1.085e-02)
+  => STABILIZABLE: True    DETECTABLE: True
+  => a stabilising feedback through this sensor/actuator pair EXISTS (necessary conditions met).
+
+  sensor: HAP only, actuators: Sir2 and Hap4
+  plant eigenvalues: +0.02434+0.00000j, +0.10195+0.00000j
+  unstable modes to be cancelled: 2
+  mode lambda = +0.02434: reachable from actuators = True (smallest singular value 1.000e+00)
+  mode lambda = +0.10195: reachable from actuators = True (smallest singular value 1.000e+00)
+  mode lambda = +0.02434: visible in sensors   = True (smallest singular value 7.581e-04)
+  mode lambda = +0.10195: visible in sensors   = True (smallest singular value 7.750e-02)
+  => STABILIZABLE: True    DETECTABLE: True
+  => a stabilising feedback through this sensor/actuator pair EXISTS (necessary conditions met).
+
+  sensor: both, actuators: Sir2 and Hap4
+  plant eigenvalues: +0.02434+0.00000j, +0.10195+0.00000j
+  unstable modes to be cancelled: 2
+  mode lambda = +0.02434: reachable from actuators = True (smallest singular value 1.000e+00)
+  mode lambda = +0.10195: reachable from actuators = True (smallest singular value 1.000e+00)
+  mode lambda = +0.02434: visible in sensors   = True (smallest singular value 1.000e+00)
+  mode lambda = +0.10195: visible in sensors   = True (smallest singular value 1.000e+00)
+  => STABILIZABLE: True    DETECTABLE: True
+  => a stabilising feedback through this sensor/actuator pair EXISTS (necessary conditions met).
+
+  unstable-mode geometry at target B (both modes unstable):
+    lambda = +0.02434   direction (dSir2, dHAP) = (-1.0000, -0.0097)   visibility in a Sir2-only sensor = 1.0000
+    lambda = +0.10195   direction (dSir2, dHAP) = (+0.1390, -0.9903)   visibility in a Sir2-only sensor = 0.1390
+
+====================================================================================
+S4  Verification of the proposed augmented 6-state Jacobian
+====================================================================================
+  actuation = additive : worst analytic-vs-FD relative error over 3 test states = 5.43e-10
+  actuation = pool     : worst analytic-vs-FD relative error over 3 test states = 5.43e-10
+  => the hand-derived 6x6 Jacobian in sir2hap_controller.py is correct.
+
+====================================================================================
+S5  First closed-loop equilibrium count (NOT a tuned design)
+====================================================================================
+  open-loop plant at 2 % glucose: 5 equilibria, 2 stable;
+  the intermediate saddle sits at (S, H) = (0.4908, 0.9359).
+
+  Controller: Sir2/rDNA sensor with Ksen placed AT the target S,
+  sig_max = 1, m = 2, gamma = 100, phi = 1, theta swept.
+  Quasi-steady-state controller (phi >> plant rates).
+
+    theta   bS=bH  #eq  #stable     closest eq to target    dist  stable?
+     0.30    0.10    3        2 (0.4530, 0.9706)  0.0514    False
+     0.30    0.30    3        2 (0.3408, 1.0717)  0.2024    False
+     0.30    1.00    3        2 (0.8257, 0.6792)  0.4219     True
+     0.50    0.10    3        2 (0.4840, 0.9479)  0.0139    False
+     0.50    0.30    5        3 (0.4620, 0.9761)  0.0495    False
+     0.50    1.00    1        1 (0.5957, 0.9590)  0.1073     True
+     0.70    0.10    3        2 (0.5078, 0.9431)  0.0184    False
+     0.70    0.30    3        2 (0.0761, 1.3389)  0.5783     True
+     0.70    1.00    1        1 (0.2121, 1.2210)  0.3988     True
+
+  Read this as a feasibility smoke test only: the augmented model
+  integrates, the landscape responds to theta and to the gains, and
+  the equilibrium count is NOT confined to 1 or 3 (confirming S1).
+  Tuning comes after the professor settles the actuation question.
